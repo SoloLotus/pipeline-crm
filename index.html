@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline — B2B sales CRM</title>
+<meta name="description" content="A sales CRM prototype: pipeline board, companies, contacts and deal analytics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ---------------------------------------------------- sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">Pipeline</span>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item is-active" data-view="board">Board <span class="nav-count" id="count-board"></span></button>
+      <button class="nav-item" data-view="deals">Deals <span class="nav-count" id="count-deals"></span></button>
+      <button class="nav-item" data-view="companies">Companies <span class="nav-count" id="count-companies"></span></button>
+      <button class="nav-item" data-view="contacts">Contacts <span class="nav-count" id="count-contacts"></span></button>
+      <button class="nav-item" data-view="insights">Insights</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to close a panel. Changes are saved in this browser.</p>
+      <button class="btn" id="btn-reset">Restore demo data</button>
+    </div>
+  </aside>
+
+  <!-- ------------------------------------------------------- main -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>
+          </svg>
+        </span>
+        <input class="search" id="search" type="search" placeholder="Search deals, companies, people" aria-label="Search">
+      </div>
+      <select class="filter-select" id="owner-filter" aria-label="Filter by owner"></select>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" id="btn-new-deal">New deal</button>
+    </header>
+
+    <!-- board -->
+    <main class="view is-active" id="view-board">
+      <div class="view-head">
+        <h1 class="view-title">Pipeline</h1>
+        <p class="view-sub" id="board-summary"></p>
+      </div>
+      <div class="board" id="board"></div>
+    </main>
+
+    <!-- deals -->
+    <main class="view" id="view-deals">
+      <div class="view-head">
+        <h1 class="view-title">Deals</h1>
+        <p class="view-sub" id="deals-summary"></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-key="company">Company <span class="caret"></span></th>
+              <th>Deal</th>
+              <th class="sortable" data-key="stage">Stage <span class="caret"></span></th>
+              <th>Contact</th>
+              <th class="sortable" data-key="owner">Owner <span class="caret"></span></th>
+              <th class="sortable num" data-key="closeDate">Closes <span class="caret"></span></th>
+              <th class="sortable num" data-key="value">Value <span class="caret"></span></th>
+            </tr>
+          </thead>
+          <tbody id="deals-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- companies -->
+    <main class="view" id="view-companies">
+      <div class="view-head">
+        <h1 class="view-title">Companies</h1>
+        <p class="view-sub" id="companies-summary"></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th><th>Industry</th><th>Country</th>
+              <th class="num">Employees</th><th class="num">Contacts</th>
+              <th class="num">Open deals</th><th class="num">Open value</th><th class="num">Won</th>
+            </tr>
+          </thead>
+          <tbody id="companies-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- contacts -->
+    <main class="view" id="view-contacts">
+      <div class="view-head">
+        <h1 class="view-title">Contacts</h1>
+        <p class="view-sub" id="contacts-summary"></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Role</th><th>Company</th><th>Email</th><th>Phone</th><th class="num">Deals</th></tr>
+          </thead>
+          <tbody id="contacts-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- insights -->
+    <main class="view" id="view-insights">
+      <div class="view-head">
+        <h1 class="view-title">Insights</h1>
+        <p class="view-sub">Everything below respects the search box and owner filter.</p>
+      </div>
+      <div class="insights">
+        <div class="metrics" id="metrics"></div>
+        <div class="panel-grid">
+          <section class="panel">
+            <h2 class="panel-title">Value by stage</h2>
+            <p class="panel-note">Where the money is sitting right now.</p>
+            <div class="bars" id="chart-stage"></div>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Open pipeline by owner</h2>
+            <p class="panel-note">Excludes deals already won or lost.</p>
+            <div class="bars" id="chart-owner"></div>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Needs attention</h2>
+            <p class="panel-note">Open deals with an overdue follow-up, or a close date already passed.</p>
+            <div class="attn" id="chart-attention"></div>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Stage conversion</h2>
+            <p class="panel-note">Deals that reached each stage or went past it. Lost deals are excluded.</p>
+            <div class="funnel" id="chart-funnel"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ------------------------------------------------- deal drawer -->
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Deal detail">
+  <header class="drawer-head">
+    <div class="drawer-top">
+      <div style="flex:1">
+        <h2 class="drawer-company" id="drawer-company"></h2>
+        <p class="drawer-title" id="drawer-title"></p>
+      </div>
+      <button class="btn-quiet" id="drawer-close" aria-label="Close panel">&times;</button>
+    </div>
+    <p class="drawer-value" id="drawer-value"></p>
+  </header>
+
+  <div class="drawer-body">
+    <section>
+      <div class="field-grid" id="drawer-fields"></div>
+      <p class="sidebar-note" style="margin-top:10px" id="stage-criterion"></p>
+    </section>
+
+    <section>
+      <h3 class="section-label">Activity <span id="activity-count"></span></h3>
+      <div class="activity" id="activity-list"></div>
+      <div class="act-add">
+        <select class="select" id="act-type" aria-label="Activity type">
+          <option value="task">Task</option>
+          <option value="call">Call</option>
+          <option value="email">Email</option>
+          <option value="meeting">Meeting</option>
+          <option value="note">Note</option>
+        </select>
+        <input class="input" id="act-note" placeholder="Log a call, add a follow-up…" aria-label="Activity note">
+        <button class="btn" id="act-add-btn">Add</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="drawer-foot">
+    <button class="btn btn-danger" id="btn-delete-deal">Delete deal</button>
+  </footer>
+</aside>
+
+<!-- -------------------------------------------------- new deal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-head">
+  <div class="modal-head" id="modal-head">New deal</div>
+  <div class="modal-body">
+    <div class="modal-row"><label for="nd-company">Company</label><select class="select" id="nd-company"></select></div>
+    <div class="modal-row"><label for="nd-contact">Contact</label><select class="select" id="nd-contact"></select></div>
+    <div class="modal-row"><label for="nd-title">Deal</label><input class="input" id="nd-title" placeholder="Annual licence, 40 seats"></div>
+    <div class="modal-row"><label for="nd-value">Value, USD</label><input class="input" id="nd-value" type="number" min="0" step="500" placeholder="25000"></div>
+    <div class="modal-row"><label for="nd-stage">Stage</label><select class="select" id="nd-stage"></select></div>
+    <div class="modal-row"><label for="nd-owner">Owner</label><select class="select" id="nd-owner"></select></div>
+    <div class="modal-row"><label for="nd-close">Close date</label><input class="input" id="nd-close" type="date"></div>
+    <p class="modal-error" id="nd-error"></p>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" id="nd-cancel">Cancel</button>
+    <button class="btn btn-primary" id="nd-save">Create deal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

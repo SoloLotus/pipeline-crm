@@ -150,7 +150,7 @@ a { color: var(--accent); }
 
 /* -------------------------------------------------------------- board */
 
-.board { display: flex; gap: 12px; padding: 0 20px 20px; align-items: flex-start; overflow-x: auto; flex: 1; }
+.board { display: flex; gap: 12px; padding: 0 20px 20px; align-items: stretch; overflow-x: auto; flex: 1; }
 
 .col { width: 252px; flex: none; display: flex; flex-direction: column; min-height: 120px; }
 
@@ -177,7 +177,7 @@ a { color: var(--accent); }
 .col-body {
   display: flex; flex-direction: column; gap: 7px;
   padding: 10px 4px 10px; border-radius: var(--radius-lg);
-  min-height: 60px; transition: background 120ms;
+  min-height: 160px; flex: 1 1 auto; transition: background 120ms;
 }
 .col-body.is-over { background: var(--accent-soft); }
 

@@ -1,3 +1,14 @@
+/* ==================================================================
+   Pipeline CRM
+   Design notes (defend these in an interview):
+   - Money is the visual primitive. Value is the loudest number anywhere.
+   - Colour carries status only. Stages are a neutral ramp, not a rainbow,
+     so the eye reads progression instead of decoration.
+   - Borders, not shadows. A tool you stare at for six hours should be
+     flat, dense and quiet.
+   - One accent (forest green) for positive outcomes and primary actions.
+   ================================================================== */
+
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 :root {

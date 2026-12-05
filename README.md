@@ -4,7 +4,7 @@ A working sales CRM built as a single-page application in plain HTML, CSS and
 JavaScript. No framework, no build step, no dependencies: clone it and open
 `index.html`.
 
-**Live demo:** _add your GitHub Pages URL here_
+**Live demo:** https://sololotus.github.io/pipeline-crm/
 
 ![Pipeline board](docs/01-board.png)
 
